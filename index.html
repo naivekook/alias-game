@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Alias для компании</title>
+<meta name="claude:search" content="Игра Alias на русском (объясни слово, «Шляпа», Taboo) для одного телефона, который передают по кругу. Два режима: команды или каждый сам за себя. Игроки объясняют слова на время, отмечают, кто угадал, и следят за счётом. Пять наборов слов: простые, сложные, Новый год, еда, кино. Оранжевый стол и белые карточки со словами.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ff7a33;--ink:#2b1038;--card:#fff;--pop:#ffd93d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;min-height:100%;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:18px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,10vw,52px);line-height:1.05;font-weight:800;overflow-wrap:anywhere}
+h2{font-size:20px;line-height:1.2}
+button,input,summary{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;background:#fff;font-weight:500;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+.main{background:var(--ink);color:#fff;font-weight:800;font-size:20px;min-height:64px;width:100%}
+.plain{background:none;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.fan{position:relative;height:200px;margin-top:6px}
+.fan i{position:absolute;left:50%;top:14px;width:138px;height:172px;margin-left:-69px;border-radius:16px;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px;box-shadow:0 5px 0 #2b103833;transform-origin:50% 130%}
+.fan i:nth-child(1){transform:rotate(-24deg)}
+.fan i:nth-child(2){transform:rotate(24deg);background:var(--pop)}
+.fan i:nth-child(3){background:var(--ink);color:#fff;font-size:34px}
+.box{background:#fff;border-radius:20px;padding:18px;display:grid;gap:12px}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;background:#fff}
+.row button{background:#ffe3d3;width:48px;padding:0;font-size:24px}
+.add{background:#ffe3d3}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:8px}
+fieldset.packs{display:grid;grid-template-columns:1fr 1fr}
+.packs .seg:last-child:nth-child(even){grid-column:1/-1}
+legend{padding:0 0 6px;font-weight:500}
+label.seg{flex:1;position:relative;display:grid;place-items:center;min-height:48px;border-radius:12px;background:#ffe3d3;cursor:pointer;text-align:center}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg:has(:checked){background:var(--ink);color:#fff}
+.seg:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.check input{width:24px;height:24px;flex:none;accent-color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.time{font-size:52px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:#2b103833;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--ink)}
+.word{flex:1;min-height:240px;background:#fff;border-radius:28px;box-shadow:0 8px 0 #2b103833;display:grid;place-items:center;text-align:center;padding:20px;font-size:calc(clamp(30px,10vw,54px)*var(--k,1));line-height:1.1;font-weight:800}
+.word.end{background:var(--pop)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* 290px занимают таймер, слово и отступы; остальное делят ряды кнопок */
+.two button{min-height:clamp(56px,calc((100dvh - 290px - var(--rows)*12px)/var(--rows)),120px);font-size:22px;font-weight:800;padding:6px 10px;overflow-wrap:anywhere;line-height:1.15}
+.solo .word{min-height:130px}
+.solo .word.end{min-height:80px}
+.solo .skip,.solo .yes:nth-child(odd):nth-last-child(2){grid-column:1/-1}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;overflow-wrap:anywhere}
+select{font:inherit;color:inherit;width:100%;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:0 10px;background:#fff}
+.yes{background:var(--ink);color:#fff}
+.team{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-weight:500}
+.team b{font-size:22px;line-height:1.2}
+.team span{overflow-wrap:anywhere}
+.team .bar{grid-column:1/-1}
+.now{background:var(--pop);margin:-8px;padding:8px;border-radius:12px}
+.push{margin-top:auto;display:grid;gap:8px}
+summary{min-height:44px;cursor:pointer;font-weight:500}
+details p{margin-bottom:8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+// Свои слова дописывайте сюда через пробел; «_» внутри слова превращается в пробел.
+const WORDS={
+easy:`арбуз автобус аптека акула ананас антенна апельсин бабочка балкон банан барабан батарейка бассейн белка библиотека билет бинокль блокнот борода борщ ботинок бутерброд будильник ваза варенье ведро велосипед веник верблюд вертолёт вилка виноград водопад воздушный_шар волк врач вулкан гвоздь гитара глобус гном голубь гриб гроза грузовик груша дельфин дерево диван динозавр дождь дракон ёжик ёлка жираф журнал забор завтрак замок зебра зеркало зима змея зонт зоопарк зубная_щётка иголка кактус календарь камин капуста карандаш картошка карусель качели кенгуру клавиатура клей ключ книга ковёр колесо компас конфета корабль корова королева космонавт костёр кофе кошелёк краб кран кровать крокодил кроссовки кубик кукла лампа лестница лимон лиса ложка лопата лошадь луна лыжи лягушка магнит макароны маска матрёшка медведь метро микрофон молоко молния молоток мороженое мост муравей мыло наушники носки ножницы обезьяна облако огурец одеяло озеро окно остров очки павлин палатка парашют пароход паук пельмени пианино пингвин пирамида пират письмо пицца платье подарок подушка поезд пожарный полотенце попугай пылесос радуга рак ракета расчёска робот рояль рубашка русалка рыбак рюкзак самолёт сапоги светофор свеча свинья сковорода снеговик собака солнце сосулька спички стул суп сыр такси тарелка телевизор телефон тигр торт трактор туфли улитка утюг учитель фонарик футбол халат хлеб холодильник цирк чайник чашка чемодан черепаха чеснок шапка шахматы шкаф школа шоколад штаны экскаватор юла яблоко якорь ящерица`,
+hard:`авантюра авторитет азарт аккуратность акцент алиби аллергия аномалия аплодисменты аргумент аренда архив ассортимент аукцион аэродинамика бартер бессонница беспорядок бюрократия вдохновение вежливость вечность взятка виртуоз внимание возраст воображение гарантия гастроли генератор гипноз гипотеза головоломка гонорар горизонт гравитация дебют дедлайн дежавю декорация демократия депрессия детектив дефицит диагноз диалог дипломат дисциплина доверие доказательство дубликат дуэль жадность жалоба зависть закономерность зарплата инструкция интрига интуиция инфляция ипотека ирония карантин карьера катастрофа качество клевета колония командировка комплимент компромисс конкуренция конспект конфликт координаты коррупция кризис критика кругозор кульминация легенда лень лицемерие логика лотерея манипуляция маршрут масштаб мелочь меценат мираж мода монополия мотивация надежда наследство настроение невесомость недоразумение ностальгия обаяние обещание образование одиночество опечатка оптимизм опыт ответственность отпуск отражение ошибка паника парадокс пародия пауза перемирие перерыв перспектива плагиат победа поговорка подозрение помеха популярность похмелье привилегия привычка призвание приключение принцип прогноз прокрастинация пропаганда профилактика пунктуальность равновесие развлечение разочарование расписание реальность революция реклама репетиция репутация реформа риск ритуал рутина самооценка сарказм связь секрет сенсация симптом скидка сквозняк скорость скука слава слухи случайность смелость совесть совпадение сомнение сотрудничество справедливость стереотип стратегия стресс судьба суеверие сюрприз талант терпение традиция тренд тщеславие удача улика упрямство усталость успех фантазия финал харизма хобби цензура цитата шантаж экономия эксперимент эмиграция энтузиазм эпидемия эпоха эхо юбилей юмор`,
+xmas:`мандарин гирлянда хлопушка оливье куранты Снегурочка Дед_Мороз шампанское бенгальский_огонь фейерверк мишура серпантин конфетти снежинка сугроб метель варежки валенки шуба санки коньки каток горка снежки иней гололёд мороз олень эльф Санта-Клаус Рождество сочельник колядки каникулы ёлочная_игрушка хвоя хоровод утренник карнавал маскарад костюм_зайчика мешок_с_подарками письмо_Деду_Морозу желание тост бокал полночь обращение_президента «Голубой_огонёк» «Щелкунчик» селёдка_под_шубой холодец красная_икра бутерброд_с_икрой имбирный_пряник глинтвейн какао камин носок_для_подарков венок колокольчик ангел вертеп звезда_на_ёлке ледяная_скульптура прорубь лыжная_прогулка Лапландия Великий_Устюг Северный_полюс посох борода_из_ваты тайный_Санта открытка упаковочная_бумага бант сюрприз корпоратив салют петарда похмелье первое_января старый_Новый_год восточный_календарь символ_года обещание_с_понедельника диета распродажа праздничный_стол свечи семейный_ужин пижама плед снегоуборочная_машина сосулька шапка-ушанка ёлочный_базар Снежная_королева Гринч новогодняя_песня двенадцать_месяцев гадание загадать_желание`,
+food:`шаурма окрошка сгущёнка васаби тирамису холодец борщ солянка харчо рассольник уха плов шашлык котлета тефтели голубцы вареники пельмени хинкали хачапури манты чебурек беляш блины оладьи сырники творог кефир ряженка сметана йогурт омлет яичница глазунья овсянка гречка манная_каша перловка винегрет греческий_салат цезарь лазанья спагетти карбонара равиоли ризотто паэлья суши роллы рамен имбирь соевый_соус кимчи карри фалафель хумус гамбургер картофель_фри хот-дог наггетсы попкорн чипсы сухарики семечки кетчуп майонез горчица хрен аджика уксус корица ваниль лавровый_лист чёрный_перец кинза укроп базилик авокадо баклажан кабачок тыква свёкла редиска кукуруза оливки маринованный_огурец квашеная_капуста креветка устрица кальмар селёдка икра бекон докторская_колбаса сало паштет пармезан моцарелла круассан багет лаваш баранка пряник эклер чизкейк наполеон зефир мармелад халва козинаки сахарная_вата жвачка компот кисель квас лимонад смузи капучино`,
+film:`«Титаник» Шрек «Матрица» Чебурашка Гарри_Поттер «Звёздные_войны» Дарт_Вейдер «Властелин_колец» Гэндальф Голлум «Хоббит» «Аватар» «Терминатор» «Крепкий_орешек» «Один_дома» Джеймс_Бонд Шерлок_Холмс Бэтмен Джокер Супермен Человек-паук Железный_человек «Мстители» Халк «Дэдпул» «Пираты_Карибского_моря» Джек_Воробей «Парк_юрского_периода» «Челюсти» «Кинг-Конг» «Годзилла» «Чужой» «Хищник» «Назад_в_будущее» «Форсаж» «Рокки» «Гладиатор» «Троя» «Начало» «Интерстеллар» «Марсианин» «Форрест_Гамп» «Зелёная_миля» «Крёстный_отец» «Криминальное_чтиво» «Бойцовский_клуб» «Молчание_ягнят» «Сияние» «Оно» «Крик» «Пила» «Маска» «Дневник_памяти» «Красотка» «Сумерки» «Голодные_игры» «Барби» «Оппенгеймер» «Дюна» «Джуманджи» «Мумия» «Индиана_Джонс» «Король_Лев» «Холодное_сердце» «История_игрушек» «В_поисках_Немо» «Рататуй» «Корпорация_монстров» «Ледниковый_период» «Мадагаскар» «Кунг-фу_панда» «Гадкий_я» миньоны «Тачки» «Вверх» «Головоломка» «Моана» «Русалочка» «Аладдин» «Золушка» Белоснежка «Красавица_и_чудовище» Микки_Маус Том_и_Джерри Губка_Боб Симпсоны Винни-Пух Пятачок «Ну,_погоди!» «Простоквашино» кот_Матроскин Карлсон «Бременские_музыканты» «Ёжик_в_тумане» «Смешарики» «Маша_и_Медведь» «Ирония_судьбы» «Бриллиантовая_рука» «Операция_„Ы“» «Кавказская_пленница» «Иван_Васильевич_меняет_профессию» «Служебный_роман» «Москва_слезам_не_верит» «Брат» «Ночной_дозор» «Игра_престолов» «Друзья» «Шерлок»`
+};
+const split=k=>WORDS[k].split(/\s+/).map(w=>w.replace(/_/g,' '));
+const PACKS=[['easy','Простые'],['hard','Сложные'],['xmas','Новый год'],['food','Еда'],['film','Кино']];
+
+const app=document.getElementById('app'),KEY='alias1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const NAMES=['Пушистые булочки','Сонные коалы','Весёлые выдры','Храбрые хомяки','Толстые шмели','Танцующие пингвины'];
+const NICKS=['Бублик','Зефирка','Пузырик','Плюша','Хомячок','Кнопка','Мурзик','Пупсик'];
+// прежние имена по умолчанию: в сохранениях меняются на новые, свои имена не трогаем
+const OLD=[['Дикие тапки','Бодрые улитки','Тёртые калачи','Ночной дожор','Космические еноты','Диванные войска'],['Капитан','Ниндзя','Шериф','Пират','Барон','Шаман','Магистр','Граф'],['Лисы','Совы','Ежи','Еноты','Барсуки','Выдры'],['Пончик','Кекс','Батон','Сырник','Огурчик','Пельмень','Вафля','Изюм']];
+// other хранит участников второго режима, пока выбран первый
+let S={scr:'setup',mode:'team',other:NICKS.slice(0,3).map(n=>({n,s:0})),teams:NAMES.slice(0,2).map(n=>({n,s:0})),sec:60,goal:50,packs:['easy'],pen:true,turn:0,left:60,log:[],word:'',used:[]};
+let endAt=0,tick=0,lock=0,audio;
+const hold=()=>lock=performance.now()+400; // столько мс кнопки ответа не реагируют: защита от двойных нажатий
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const solo=()=>S.mode==='solo';
+// длинное слово целиком влезает в карточку: шрифт уменьшается по самой длинной части
+const fit=w=>Math.min(1,24/w.length,11/Math.max(...w.split(' ').map(x=>x.length)));
+const freeName=()=>(solo()?NICKS:NAMES).find(n=>!S.teams.some(t=>t.n===n));
+const team=()=>S.teams[S.turn%S.teams.length];
+const delta=(log,pen)=>log.reduce((a,x)=>a+(x.ok?1:pen?-1:0),0);
+// Очки за ход: объясняющему за все слова, в одиночном режиме ещё и угадавшему (by) за его слова.
+const gains=(log,pen,n,who)=>{
+  const g=Array(n).fill(0);g[who]=delta(log,pen);
+  log.forEach(x=>{if(x.ok&&x.by!=null)g[x.by]++});
+  return g;
+};
+const turnGains=()=>gains(S.log,S.pen,S.teams.length,S.turn%S.teams.length);
+// Победитель определяется, только когда все сыграли поровну и лидер один; иначе игра идёт дальше.
+const winner=(teams,turn,goal)=>{
+  const top=Math.max(...teams.map(t=>t.s)),best=teams.filter(t=>t.s===top);
+  return turn%teams.length===0&&top>=goal&&best.length===1?best[0]:null;
+};
+console.assert(winner([{s:50},{s:9}],1,50)===null,'ждём вторую команду');
+console.assert(winner([{s:50},{s:50}],2,50)===null,'ничья');
+console.assert(winner([{s:50},{s:52}],2,50).s===52,'победа');
+console.assert(delta([{ok:1},{ok:0},{ok:1}],true)===1&&delta([{ok:0}],false)===0,'счёт');
+
+console.assert(gains([{ok:1,by:1},{ok:1,by:2},{ok:1,by:1},{ok:0}],true,3,0).join()==='2,2,1','одиночный счёт');
+
+function draw(){ // случайное слово из выбранных наборов; повторы только когда все слова сыграны
+  const all=[...new Set(S.packs.flatMap(split))];
+  let left=all.filter(w=>!S.used.includes(w));
+  if(!left.length){S.used=S.used.filter(w=>!all.includes(w));left=all}
+  S.word=left[Math.floor(Math.random()*left.length)];
+  S.used.push(S.word);
+}
+function beep(){
+  navigator.vibrate?.(400);
+  if(!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.type='square';o.frequency.value=330;g.gain.setValueAtTime(.15,t);g.gain.linearRampToValueAtTime(0,t+.7);
+  o.connect(g).connect(audio.destination);o.start();o.stop(t+.7);
+}
+function run(){
+  try{audio??=new AudioContext();audio.resume()}catch{}
+  S.scr='play';endAt=Date.now()+S.left*1000;
+  clearInterval(tick);tick=setInterval(clock,200);hold();render();
+}
+function clock(){
+  const l=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+  if(l===S.left)return;
+  S.left=l;save();
+  if(!l){clearInterval(tick);beep();hold();render()}else showTime();
+}
+function showTime(){
+  document.getElementById('time').textContent=S.left;
+  document.getElementById('fill').style.width=S.left/S.sec*100+'%';
+}
+function answer(ok,by=null){
+  if(performance.now()<lock)return;
+  hold();
+  S.log.push({w:S.word,ok,by});
+  if(!S.left){S.scr='review';render();return}
+  draw();save();
+  const el=document.getElementById('word');
+  el.textContent=cap(S.word);el.style.setProperty('--k',fit(S.word));
+  document.getElementById('got').textContent='Счёт хода: '+delta(S.log,S.pen);
+}
+
+const seg=(name,title,opts)=>`<fieldset><legend>${title}</legend>${opts.map(([v,t])=>
+  `<label class="seg"><input type="radio" id="${name}-${v}" name="${name}" value="${v}" ${String(S[name])===String(v)?'checked':''}>${t}</label>`).join('')}</fieldset>`;
+const tally=()=>turnGains().map((g,i)=>`${esc(S.teams[i].n)}: ${g>0?'+':''}${g}`).join(', ');
+const guessers=()=>S.teams.map((t,i)=>[t,i]).filter(([t])=>t!==team());
+const board=now=>`<div class="box">${S.teams.map(t=>`<div class="team ${t===now?'now':''}"><span>${esc(t.n)}</span><b>${t.s}</b>
+  <div class="bar"><b style="width:${Math.min(100,Math.max(0,t.s/S.goal*100))}%"></b></div></div>`).join('')}</div>`;
+
+const VIEW={
+setup:()=>`<div class="fan" aria-hidden="true"><i></i><i></i><i>Alias</i></div>
+  <h1>Объясни слово</h1>
+  <div class="box">${seg('mode','Режим',[['team','Команды'],['solo','Каждый за себя']])}
+    <h2>${solo()?'Игроки':'Команды'}</h2>
+    ${S.teams.map((t,i)=>`<div class="row"><input id="team-${i}" data-team="${i}" maxlength="24" aria-label="${solo()?'Имя игрока':'Название команды'} ${i+1}" value="${esc(t.n)}">
+      <button data-do="del" data-i="${i}" aria-label="Убрать ${solo()?'игрока':'команду'} ${i+1}" ${S.teams.length<=(solo()?3:2)?'disabled':''}>×</button></div>`).join('')}
+    ${S.teams.length<(solo()?8:6)?`<button class="add" data-do="add">Добавить ${solo()?'игрока':'команду'}</button>`:''}</div>
+  <div class="box">
+    <fieldset class="packs"><legend>Наборы слов, можно несколько</legend>${PACKS.map(([k,t])=>
+      `<label class="seg"><input type="checkbox" id="pack-${k}" data-pack="${k}" ${S.packs.includes(k)?'checked':''}>${t}</label>`).join('')}</fieldset>
+    ${seg('sec','Время на ход, секунд',[[30,30],[60,60],[90,90]])}
+    ${seg('goal','Играем до, очков',[[30,30],[50,50],[100,100]])}
+    <label class="check"><input type="checkbox" id="pen" ${S.pen?'checked':''}>Минус очко за пропуск</label></div>
+  <button class="main" data-do="new">Начать игру</button>
+  <details><summary>Правила</summary><p>${solo()?'Игроки объясняют по очереди, угадывают все остальные.':'Один игрок команды берёт телефон и объясняет слова, остальные угадывают.'} Нельзя называть однокоренные слова и переводить слово на другой язык.</p>
+  <p>${solo()?'За каждое угаданное слово очко получает и объясняющий, и тот, кто угадал: нажмите на его имя. Минус за пропуск получает только объясняющий.':'Угадали — плюс очко.'} Когда время вышло, последнее слово можно договорить. Игра заканчивается, когда кто-то набрал нужные очки и все сходили поровну.</p></details>`,
+ready:()=>`<p>Ход ${S.turn+1}</p><h1>${esc(team().n)}, ${solo()?'объясняйте':'ваш ход'}</h1>
+  <p>${solo()?'Возьмите телефон.':'Передайте телефон тому, кто объясняет.'} Остальные не подглядывают.</p>${board(team())}
+  <div class="push"><button class="main" data-do="go" data-focus>Поехали</button><button class="plain" data-do="setup">Закончить игру</button></div>`,
+pause:()=>`<h1>Пауза</h1><p>${esc(team().n)}, осталось ${S.left} с. Слово скрыто.</p>${board(team())}
+  <div class="push"><button class="main" data-do="run" data-focus>Продолжить</button><button class="plain" data-do="setup">Закончить игру</button></div>`,
+play:()=>`<div class="top"><div class="time" id="time">${S.left}</div><b id="got">Счёт хода: ${delta(S.log,S.pen)}</b>
+    ${S.left?'<button data-do="pause">Пауза</button>':''}</div>
+  <div class="bar"><b id="fill" style="width:${S.left/S.sec*100}%"></b></div>
+  ${S.left?'':'<h2 role="status">Время вышло. '+(solo()?'Кто угадал последнее слово?':'Последнее слово угадали?')+'</h2>'}
+  <div class="word ${S.left?'':'end'}" id="word" style="--k:${fit(S.word)}" aria-live="polite">${esc(cap(S.word))}</div>
+  <div class="two" style="--rows:${solo()?Math.ceil(guessers().length/2)+1:1}">${solo()?guessers().map(([t,i])=>`<button class="yes" data-do="by" data-i="${i}">${esc(t.n)}</button>`).join(''):''}
+    <button class="skip" data-do="no">${S.left?'Пропустить':solo()?'Никто':'Не угадали'}</button>${solo()?'':'<button class="yes" data-do="yes">Угадали</button>'}</div>`,
+review:()=>`<p>${esc(team().n)}</p><h1>За ход: ${delta(S.log,S.pen)}</h1>${solo()?`<p id="tally">${tally()}</p>`:''}
+  <div class="box"><h2>Проверьте слова</h2>${S.log.map((x,i)=>solo()?`<label class="pick"><span>${esc(cap(x.w))}</span><select id="by-${i}" data-by="${i}"><option value="">Не угадали</option>${guessers().map(([t,j])=>`<option value="${j}" ${x.by===j?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>`:`<label class="check"><input type="checkbox" id="w-${i}" data-w="${i}" ${x.ok?'checked':''}>${esc(cap(x.w))}</label>`).join('')}</div>
+  <div class="push"><button class="main" data-do="next">Записать очки</button></div>`,
+win:()=>`<div class="fan" aria-hidden="true"><i></i><i></i><i>${Math.max(...S.teams.map(t=>t.s))}</i></div>
+  <h1>Победа: ${esc([...S.teams].sort((a,b)=>b.s-a.s)[0].n)}</h1>${board()}
+  <div class="push"><button class="main" data-do="new">Сыграть ещё</button><button class="plain" data-do="setup">Изменить участников и правила</button></div>`
+};
+function render(){save();app.classList.toggle('solo',solo());app.innerHTML=VIEW[S.scr]();app.querySelector('[data-focus]')?.focus({preventScroll:true})}
+const show=scr=>{S.scr=scr;render();scrollTo(0,0)};
+
+const DO={
+add(){S.teams.push({n:freeName(),s:0});render()},
+del(i){S.teams.splice(i,1);render()},
+new(){S.teams.forEach(t=>{t.s=0;t.n=t.n.trim()||freeName()});S.turn=0;show('ready')},
+go(){S.left=S.sec;S.log=[];draw();run()},
+run,
+pause(){clearInterval(tick);show('pause')},
+yes(){answer(true)},
+by(i){answer(true,i)},
+no(){answer(false)},
+next(){turnGains().forEach((g,i)=>S.teams[i].s+=g);S.turn++;S.log=[];show(winner(S.teams,S.turn,S.goal)?'win':'ready')},
+setup(){show('setup')}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)DO[b.dataset.do](+b.dataset.i)});
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.team)S.teams[t.dataset.team].n=t.value;
+  else if(t.dataset.w){S.log[t.dataset.w].ok=t.checked;app.querySelector('h1').textContent='За ход: '+delta(S.log,S.pen)}
+  else if(t.dataset.by){
+    const x=S.log[t.dataset.by];x.ok=t.value!=='';x.by=x.ok?+t.value:null;
+    app.querySelector('h1').textContent='За ход: '+delta(S.log,S.pen);
+    document.getElementById('tally').innerHTML=tally();
+  }
+  else if(t.name==='mode'){S.mode=t.value;[S.teams,S.other]=[S.other,S.teams];render();document.getElementById('mode-'+S.mode).focus()}
+  else if(t.dataset.pack){
+    const on=[...app.querySelectorAll('[data-pack]:checked')].map(x=>x.dataset.pack);
+    if(on.length)S.packs=on;else t.checked=true; // хотя бы один набор остаётся
+  }
+  else if(t.id==='pen')S.pen=t.checked;
+  else S[t.name]=+t.value;
+  save();
+});
+
+function start(d){
+  let old=d;
+  if(!old?.scr)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(old?.scr in VIEW){
+    S={...S,...old};
+    if(old.level)S.packs=old.level==='mix'?['easy','hard']:[old.level]; // старые сохранения
+    S.packs=S.packs.filter(k=>k in WORDS);if(!S.packs.length)S.packs=['easy']; // набор могли убрать из игры
+    delete S.level;delete S.deck;
+  }
+  for(const t of [...S.teams,...S.other]){
+    const k=/^Игрок ([1-8])$/.exec(t.n),o=OLD.find(l=>l.includes(t.n));
+    if(k)t.n=NICKS[k[1]-1];
+    else if(o)t.n=(o.length===6?NAMES:NICKS)[o.indexOf(t.n)]; // в списках команд 6 имён, игроков 8
+  }
+  if(S.scr==='play'&&S.left)S.scr='pause'; // после перезагрузки ход ждёт на паузе
+  render();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
