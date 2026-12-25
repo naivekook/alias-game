@@ -52,9 +52,12 @@ label.seg{flex:1;position:relative;display:grid;place-items:center;min-height:48
 .two button{min-height:clamp(56px,calc((100dvh - 290px - var(--rows)*12px)/var(--rows)),120px);font-size:22px;font-weight:800;padding:6px 10px;overflow-wrap:anywhere;line-height:1.15}
 .solo .word{min-height:130px}
 .solo .word.end{min-height:80px}
-.solo .skip,.solo .yes:nth-child(odd):nth-last-child(2){grid-column:1/-1}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;overflow-wrap:anywhere}
-select{font:inherit;color:inherit;width:100%;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:0 10px;background:#fff}
+.solo .yes:nth-child(odd):nth-last-child(3){grid-column:1/-1}
+.more{background:var(--pop)}
+.yes[aria-pressed=false]{background:#ffe3d3;color:var(--ink)}
+.who{border-top:2px solid #ffe3d3;padding-top:10px;flex-wrap:wrap}
+.who legend{float:left;width:100%;font-size:19px}
+.who .seg{flex:0 1 auto;min-height:44px;padding:4px 14px;overflow-wrap:anywhere}
 .yes{background:var(--ink);color:#fff}
 .team{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-weight:500}
 .team b{font-size:22px;line-height:1.2}
@@ -90,6 +93,7 @@ const NICKS=['Бублик','Зефирка','Пузырик','Плюша','Хо
 const OLD=[['Дикие тапки','Бодрые улитки','Тёртые калачи','Ночной дожор','Космические еноты','Диванные войска'],['Капитан','Ниндзя','Шериф','Пират','Барон','Шаман','Магистр','Граф'],['Лисы','Совы','Ежи','Еноты','Барсуки','Выдры'],['Пончик','Кекс','Батон','Сырник','Огурчик','Пельмень','Вафля','Изюм']];
 // other хранит участников второго режима, пока выбран первый
 let S={scr:'setup',mode:'team',other:NICKS.slice(0,3).map(n=>({n,s:0})),teams:NAMES.slice(0,2).map(n=>({n,s:0})),sec:60,goal:50,packs:['easy'],pen:true,turn:0,left:60,log:[],word:'',used:[]};
+let pick=null; // номера угадавших, пока отмечают общий ответ
 let endAt=0,tick=0,lock=0,audio;
 const hold=()=>lock=performance.now()+400; // столько мс кнопки ответа не реагируют: защита от двойных нажатий
 
@@ -100,10 +104,10 @@ const fit=w=>Math.min(1,24/w.length,11/Math.max(...w.split(' ').map(x=>x.length)
 const freeName=()=>(solo()?NICKS:NAMES).find(n=>!S.teams.some(t=>t.n===n));
 const team=()=>S.teams[S.turn%S.teams.length];
 const delta=(log,pen)=>log.reduce((a,x)=>a+(x.ok?1:pen?-1:0),0);
-// Очки за ход: объясняющему за все слова, в одиночном режиме ещё и угадавшему (by) за его слова.
+// Очки за ход: объясняющему за все слова, в одиночном режиме ещё и каждому угадавшему (by — список номеров).
 const gains=(log,pen,n,who)=>{
   const g=Array(n).fill(0);g[who]=delta(log,pen);
-  log.forEach(x=>{if(x.ok&&x.by!=null)g[x.by]++});
+  log.forEach(x=>{if(x.ok)x.by.forEach(j=>g[j]++)});
   return g;
 };
 const turnGains=()=>gains(S.log,S.pen,S.teams.length,S.turn%S.teams.length);
@@ -117,7 +121,7 @@ console.assert(winner([{s:50},{s:50}],2,50)===null,'ничья');
 console.assert(winner([{s:50},{s:52}],2,50).s===52,'победа');
 console.assert(delta([{ok:1},{ok:0},{ok:1}],true)===1&&delta([{ok:0}],false)===0,'счёт');
 
-console.assert(gains([{ok:1,by:1},{ok:1,by:2},{ok:1,by:1},{ok:0}],true,3,0).join()==='2,2,1','одиночный счёт');
+console.assert(gains([{ok:1,by:[1]},{ok:1,by:[1,2]},{ok:1,by:[1]},{ok:0,by:[]}],true,3,0).join()==='2,3,1','одиночный счёт');
 
 function draw(){ // случайное слово из выбранных наборов; повторы только когда все слова сыграны
   const all=[...new Set(S.packs.flatMap(split))];
@@ -135,7 +139,7 @@ function beep(){
 }
 function run(){
   try{audio??=new AudioContext();audio.resume()}catch{}
-  S.scr='play';endAt=Date.now()+S.left*1000;
+  S.scr='play';pick=null;endAt=Date.now()+S.left*1000;
   clearInterval(tick);tick=setInterval(clock,200);hold();render();
 }
 function clock(){
@@ -148,12 +152,14 @@ function showTime(){
   document.getElementById('time').textContent=S.left;
   document.getElementById('fill').style.width=S.left/S.sec*100+'%';
 }
-function answer(ok,by=null){
+function answer(ok,by=[]){
   if(performance.now()<lock)return;
   hold();
+  const full=pick;pick=null; // после выбора нескольких кнопки надо вернуть
   S.log.push({w:S.word,ok,by});
   if(!S.left){S.scr='review';render();return}
   draw();save();
+  if(full){render();return}
   const el=document.getElementById('word');
   el.textContent=cap(S.word);el.style.setProperty('--k',fit(S.word));
   document.getElementById('got').textContent='Счёт хода: '+delta(S.log,S.pen);
@@ -182,7 +188,7 @@ setup:()=>`<div class="fan" aria-hidden="true"><i></i><i></i><i>Alias</i></div>
     <label class="check"><input type="checkbox" id="pen" ${S.pen?'checked':''}>Минус очко за пропуск</label></div>
   <button class="main" data-do="new">Начать игру</button>
   <details><summary>Правила</summary><p>${solo()?'Игроки объясняют по очереди, угадывают все остальные.':'Один игрок команды берёт телефон и объясняет слова, остальные угадывают.'} Нельзя называть однокоренные слова и переводить слово на другой язык.</p>
-  <p>${solo()?'За каждое угаданное слово очко получает и объясняющий, и тот, кто угадал: нажмите на его имя. Минус за пропуск получает только объясняющий.':'Угадали — плюс очко.'} Когда время вышло, последнее слово можно договорить. Игра заканчивается, когда кто-то набрал нужные очки и все сходили поровну.</p></details>`,
+  <p>${solo()?'За каждое угаданное слово очко получает и объясняющий, и тот, кто угадал: нажмите на его имя. Если слово крикнули вместе, очко получит каждый: кнопка «Оба сразу» или «Несколько». Минус за пропуск получает только объясняющий.':'Угадали — плюс очко.'} Когда время вышло, последнее слово можно договорить. Игра заканчивается, когда кто-то набрал нужные очки и все сходили поровну.</p></details>`,
 ready:()=>`<p>Ход ${S.turn+1}</p><h1>${esc(team().n)}, ${solo()?'объясняйте':'ваш ход'}</h1>
   <p>${solo()?'Возьмите телефон.':'Передайте телефон тому, кто объясняет.'} Остальные не подглядывают.</p>${board(team())}
   <div class="push"><button class="main" data-do="go" data-focus>Поехали</button><button class="plain" data-do="setup">Закончить игру</button></div>`,
@@ -193,10 +199,12 @@ play:()=>`<div class="top"><div class="time" id="time">${S.left}</div><b id="got
   <div class="bar"><b id="fill" style="width:${S.left/S.sec*100}%"></b></div>
   ${S.left?'':'<h2 role="status">Время вышло. '+(solo()?'Кто угадал последнее слово?':'Последнее слово угадали?')+'</h2>'}
   <div class="word ${S.left?'':'end'}" id="word" style="--k:${fit(S.word)}" aria-live="polite">${esc(cap(S.word))}</div>
-  <div class="two" style="--rows:${solo()?Math.ceil(guessers().length/2)+1:1}">${solo()?guessers().map(([t,i])=>`<button class="yes" data-do="by" data-i="${i}">${esc(t.n)}</button>`).join(''):''}
-    <button class="skip" data-do="no">${S.left?'Пропустить':solo()?'Никто':'Не угадали'}</button>${solo()?'':'<button class="yes" data-do="yes">Угадали</button>'}</div>`,
+  <div class="two" style="--rows:${solo()?Math.ceil(guessers().length/2)+1:1}">${solo()?guessers().map(([t,i])=>`<button class="yes" data-do="by" data-i="${i}" ${pick?`aria-pressed="${pick.includes(i)}"`:''}>${esc(t.n)}</button>`).join(''):''}
+    ${pick?'<button data-do="cancel">Отмена</button>':`<button data-do="no">${S.left?'Пропустить':solo()?'Никто':'Не угадали'}</button>`}${solo()?
+      pick?`<button class="more" data-do="count" ${pick.length?'':'disabled'}>Засчитать</button>`:`<button class="more" data-do="both">${guessers().length===2?'Оба сразу':'Несколько'}</button>`:'<button class="yes" data-do="yes">Угадали</button>'}</div>`,
 review:()=>`<p>${esc(team().n)}</p><h1>За ход: ${delta(S.log,S.pen)}</h1>${solo()?`<p id="tally">${tally()}</p>`:''}
-  <div class="box"><h2>Проверьте слова</h2>${S.log.map((x,i)=>solo()?`<label class="pick"><span>${esc(cap(x.w))}</span><select id="by-${i}" data-by="${i}"><option value="">Не угадали</option>${guessers().map(([t,j])=>`<option value="${j}" ${x.by===j?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>`:`<label class="check"><input type="checkbox" id="w-${i}" data-w="${i}" ${x.ok?'checked':''}>${esc(cap(x.w))}</label>`).join('')}</div>
+  <div class="box"><h2>${solo()?'Проверьте, кто угадал':'Проверьте слова'}</h2>${S.log.map((x,i)=>solo()?`<fieldset class="who"><legend>${esc(cap(x.w))}</legend>${guessers().map(([t,j])=>
+    `<label class="seg"><input type="checkbox" id="by-${i}-${j}" data-by="${i}" value="${j}" ${x.by.includes(j)?'checked':''}>${esc(t.n)}</label>`).join('')}</fieldset>`:`<label class="check"><input type="checkbox" id="w-${i}" data-w="${i}" ${x.ok?'checked':''}>${esc(cap(x.w))}</label>`).join('')}</div>
   <div class="push"><button class="main" data-do="next">Записать очки</button></div>`,
 win:()=>`<div class="fan" aria-hidden="true"><i></i><i></i><i>${Math.max(...S.teams.map(t=>t.s))}</i></div>
   <h1>Победа: ${esc([...S.teams].sort((a,b)=>b.s-a.s)[0].n)}</h1>${board()}
@@ -213,7 +221,19 @@ go(){S.left=S.sec;S.log=[];draw();run()},
 run,
 pause(){clearInterval(tick);show('pause')},
 yes(){answer(true)},
-by(i){answer(true,i)},
+by(i){
+  if(!pick)return answer(true,[i]);
+  pick=pick.includes(i)?pick.filter(x=>x!==i):[...pick,i];
+  render();app.querySelector(`[data-do=by][data-i="${i}"]`).focus();
+},
+both(){
+  if(performance.now()<lock)return;
+  const all=guessers().map(([,i])=>i);
+  if(all.length===2)return answer(true,all);
+  pick=[];render();
+},
+count(){answer(true,pick)},
+cancel(){pick=null;hold();render()},
 no(){answer(false)},
 next(){turnGains().forEach((g,i)=>S.teams[i].s+=g);S.turn++;S.log=[];show(winner(S.teams,S.turn,S.goal)?'win':'ready')},
 setup(){show('setup')}
@@ -224,7 +244,7 @@ app.addEventListener('input',e=>{
   if(t.dataset.team)S.teams[t.dataset.team].n=t.value;
   else if(t.dataset.w){S.log[t.dataset.w].ok=t.checked;app.querySelector('h1').textContent='За ход: '+delta(S.log,S.pen)}
   else if(t.dataset.by){
-    const x=S.log[t.dataset.by];x.ok=t.value!=='';x.by=x.ok?+t.value:null;
+    const x=S.log[t.dataset.by];x.by=t.checked?[...x.by,+t.value]:x.by.filter(j=>j!==+t.value);x.ok=x.by.length>0;
     app.querySelector('h1').textContent='За ход: '+delta(S.log,S.pen);
     document.getElementById('tally').innerHTML=tally();
   }
@@ -245,6 +265,7 @@ function start(d){
     S={...S,...old};
     if(old.level)S.packs=old.level==='mix'?['easy','hard']:[old.level]; // старые сохранения
     S.packs=S.packs.filter(k=>k in WORDS);if(!S.packs.length)S.packs=['easy']; // набор могли убрать из игры
+    S.log.forEach(x=>x.by=[x.by??[]].flat()); // раньше угадавший был один
     delete S.level;delete S.deck;
   }
   for(const t of [...S.teams,...S.other]){
