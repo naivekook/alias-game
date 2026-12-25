@@ -3,70 +3,216 @@
 <head>
 <meta charset="utf-8">
 <title>Alias для компании</title>
-<meta name="claude:search" content="Игра Alias на русском (объясни слово, «Шляпа», Taboo) для одного телефона, который передают по кругу. Два режима: команды или каждый сам за себя. Игроки объясняют слова на время, отмечают, кто угадал, и следят за счётом. Девять наборов слов: простые, сложные, Новый год, еда, кино, Гарри Поттер, идиомы, вечеринки, сленг и мат 18+. Оранжевый стол и белые карточки со словами.">
+<meta name="claude:search" content="Игра Alias на русском (объясни слово, «Шляпа», Taboo) для одного телефона, который передают по кругу. Два режима: команды или каждый сам за себя. Игроки объясняют слова на время, отмечают, кто угадал, и следят за счётом. Девять наборов слов: простые, сложные, Новый год, еда, кино, Гарри Поттер, идиомы, вечеринки, сленг и мат 18+. Светлый фон, зелёные акценты и мягкие цветные карточки стопкой.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap">
 <style>
-:root{color-scheme:light;--bg:#ff7a33;--ink:#2b1038;--card:#fff;--pop:#ffd93d}
+@font-face {
+  font-family: Geologica; font-weight: 700; font-display: swap;
+  src: url(design/alias-design-system/fonts/geologica-cyrillic-700-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Geologica; font-weight: 700; font-display: swap;
+  src: url(design/alias-design-system/fonts/geologica-latin-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: Onest; font-weight: 400; font-display: swap;
+  src: url(design/alias-design-system/fonts/onest-cyrillic-400-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Onest; font-weight: 400; font-display: swap;
+  src: url(design/alias-design-system/fonts/onest-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: Onest; font-weight: 600; font-display: swap;
+  src: url(design/alias-design-system/fonts/onest-cyrillic-600-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Onest; font-weight: 600; font-display: swap;
+  src: url(design/alias-design-system/fonts/onest-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+
+:root {
+  /* Цвет: основа */
+  --bg: #F6F8F3;
+  --surface: #FFFFFF;
+  --ink: #14302A;
+  --muted: #4B625B;
+  --line: #D3DCD5;
+  --primary: #0B6B50;
+  --primary-hover: #085540;
+  --on-primary: #FFFFFF;
+
+  /* Цвет: акцентные пары. base = заливка, deep = нижний слой карточки */
+  --mint: #CDEBDC;    --mint-deep: #9FD2BA;
+  --apricot: #FFDDB0; --apricot-deep: #F0BE7C;
+  --blue: #D5E3F7;    --blue-deep: #A9C4EA;
+  --rose: #F7D3D0;    --rose-deep: #E8AFA9;
+
+  /* Шрифты */
+  --font-display: Geologica, Verdana, sans-serif; /* всегда 700 */
+  --font-body: Onest, Arial, sans-serif;          /* 400 и 600 */
+
+  /* Кегль / интерлиньяж */
+  --text-hero: clamp(44px, 6vw, 72px);
+  --text-word: clamp(40px, 5vw, 60px);
+  --text-timer: clamp(180px, 23vw, 296px);
+  --text-score: 64px;
+  --text-h2: 40px;
+  --text-h3: 26px;
+  --text-lead: 20px;
+  --text-body: 18px;
+  --text-small: 16px; /* меньше не используем */
+  --tracking-display: -0.045em;
+  --tracking-heading: -0.035em;
+
+  /* Отступы */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 88px;
+  --container: 1120px;
+  --gutter: clamp(20px, 4vw, 40px);
+
+  /* Радиусы */
+  --radius-control: 12px;
+  --radius-panel: 20px;
+  --radius-card: 24px;
+
+  /* Высота контролов */
+  --control-min: 44px;
+  --control: 56px;
+  --control-lg: 68px;
+  --control-xl: 88px;
+
+  /* Дополнения проекта: в tokens.css этих значений нет, взяты из components.css и README */
+  --border: 2px;
+  --divider: 1px;
+  --focus: 3px;
+  --line-on-panel: color-mix(in srgb, var(--ink) 22%, transparent);
+  --tilt-mid: -2deg;
+  --tilt-back: 3.5deg;
+}
+
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
-main{max-width:560px;min-height:100%;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:18px}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:400 var(--text-body)/1.45 var(--font-body);overflow-x:clip}
+main{isolation:isolate;max-width:var(--container);min-height:100%;margin:auto;padding:var(--space-5) var(--gutter);display:flex;flex-direction:column;gap:var(--space-5)}
+
+/* Типографика */
 h1,h2,p{margin:0}
-h1{font-size:clamp(34px,10vw,52px);line-height:1.05;font-weight:800;overflow-wrap:anywhere}
-h2{font-size:20px;line-height:1.2}
-button,input,summary{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;background:#fff;font-weight:500;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.4;cursor:default}
-.main{background:var(--ink);color:#fff;font-weight:800;font-size:20px;min-height:64px;width:100%}
-.plain{background:none;text-decoration:underline;text-underline-offset:4px}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.fan{position:relative;height:200px;margin-top:6px}
-.fan i{position:absolute;left:50%;top:14px;width:138px;height:172px;margin-left:-69px;border-radius:16px;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:19px;box-shadow:0 5px 0 #2b103833;transform-origin:50% 130%}
-.fan i:nth-child(1){transform:rotate(-24deg)}
-.fan i:nth-child(2){transform:rotate(24deg);background:var(--pop)}
-.fan i:nth-child(3){background:var(--ink);color:#fff;font-size:34px}
-.box{background:#fff;border-radius:20px;padding:18px;display:grid;gap:12px}
-.row{display:flex;gap:8px}
-.row input{flex:1;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:0 14px;background:#fff}
-.row button{background:#ffe3d3;width:48px;padding:0;font-size:24px}
-.add{background:#ffe3d3}
-fieldset{border:0;margin:0;padding:0;display:flex;gap:8px}
+h1,h2,.fan,.word,.time,.team b,.who legend{font-family:var(--font-display);font-weight:700}
+h1{font-size:var(--text-hero);line-height:1.04;letter-spacing:var(--tracking-display);overflow-wrap:anywhere}
+h2{font-size:var(--text-h3);line-height:1.25;letter-spacing:var(--tracking-heading)}
+p{font-size:var(--text-lead);line-height:1.5;color:var(--muted)}
+summary{min-height:var(--control-min);cursor:pointer;font-weight:600}
+details p{font-size:var(--text-body);margin-bottom:var(--space-2)}
+
+/* Кнопки: по умолчанию второстепенная */
+button,input{font:inherit;color:inherit}
+button{min-height:var(--control);border:var(--border) solid var(--ink);border-radius:var(--radius-control);padding:0 var(--space-5);background:transparent;font-weight:600;line-height:1.2;cursor:pointer;touch-action:manipulation}
+.box button{background:var(--surface);border-color:transparent}
+.main,.yes:not([data-i]),.more[data-do=count]{background:var(--primary);border-color:transparent;color:var(--on-primary)}
+.main{min-height:var(--control-lg);font-size:var(--text-lead);width:100%}
+.plain{min-height:var(--control-min);border-color:transparent;color:var(--primary);font-weight:400;text-decoration:underline}
+button:disabled,.box button:disabled{background:var(--line);border-color:transparent;color:var(--muted);cursor:not-allowed}
+:focus-visible{outline:var(--focus) solid var(--primary);outline-offset:var(--focus)}
+@media(hover:hover){
+button:not(.main,.plain,.yes,[data-do=count],:disabled):hover{background:var(--ink);color:var(--bg)}
+.box button:not(:disabled):hover{background:var(--bg);border-color:var(--ink);color:var(--ink)}
+:is(.main,.yes:not([data-i]),.more[data-do=count]):not(:disabled):hover{background:var(--primary-hover)}
+.yes[data-i]:hover{border-color:var(--ink)}
+.plain:hover{color:var(--ink)}
+}
+
+/* Стопка карточек: веер на старте и в финале, слово во время хода */
+.fan,.word{--front:var(--mint);--mid:var(--mint-deep);--back:var(--apricot);position:relative;margin-block:var(--space-1)}
+.word.end{--front:var(--apricot);--mid:var(--apricot-deep);--back:var(--mint)}
+.fan{height:calc(var(--space-9)*2);font-size:var(--text-word);letter-spacing:var(--tracking-display)}
+.fan i,.word::before,.word::after{position:absolute;inset:0;border-radius:var(--radius-card)}
+.fan i{display:grid;place-items:center;font-style:normal}
+.fan i:nth-child(1),.word::before{background:var(--back);transform:rotate(var(--tilt-back))}
+.fan i:nth-child(2),.word::after{background:var(--mid);transform:rotate(var(--tilt-mid))}
+.fan i:nth-child(3){background:var(--front)}
+.word::before,.word::after{content:"";z-index:-1}
+.word{flex:1 0 auto;min-height:calc(var(--text-word)*3.45);display:grid;place-items:center;padding:var(--space-2) var(--space-4);border-radius:var(--radius-card);background:var(--front);text-align:center;font-size:calc(var(--text-word)*var(--k,1));line-height:1.15;letter-spacing:var(--tracking-display)}
+.solo .word.end{min-height:var(--control-xl)}
+
+/* Панели и поля */
+.box{border-radius:var(--radius-panel);padding:var(--space-5);background:var(--mint);display:grid;align-content:start;gap:var(--space-4)}
+.box+.box{background:var(--blue)}
+.row{display:flex;gap:var(--space-2)}
+.row input{flex:1;min-height:var(--control);border:var(--border) solid var(--ink);border-radius:var(--radius-control);padding:0 var(--space-4);background:var(--surface);font-size:var(--text-lead)}
+.row button{width:var(--control);padding:0;font-size:var(--text-h3)}
+
+/* Переключатели и мультивыбор */
+fieldset{border:0;margin:0;padding:0;display:flex;gap:var(--space-2)}
 fieldset.packs{display:grid;grid-template-columns:1fr 1fr}
 .packs .seg:last-child:nth-child(even){grid-column:1/-1}
-legend{padding:0 0 6px;font-weight:500}
-label.seg{flex:1;position:relative;display:grid;place-items:center;min-height:48px;border-radius:12px;background:#ffe3d3;cursor:pointer;text-align:center}
+legend{padding:0 0 var(--space-2);font-weight:600}
+label.seg{flex:1;position:relative;display:grid;place-items:center;min-height:var(--control);padding:var(--space-1) var(--space-2);border-radius:var(--radius-control);background:var(--surface);line-height:1.2;cursor:pointer;text-align:center}
 .seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.seg:has(:checked){background:var(--ink);color:#fff}
-.seg:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
-.check{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
-.check input{width:24px;height:24px;flex:none;accent-color:var(--ink)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.time{font-size:52px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-.bar{height:10px;border-radius:5px;background:#2b103833;overflow:hidden}
-.bar b{display:block;height:100%;background:var(--ink)}
-.word{flex:1;min-height:240px;background:#fff;border-radius:28px;box-shadow:0 8px 0 #2b103833;display:grid;place-items:center;text-align:center;padding:20px;font-size:calc(clamp(30px,10vw,54px)*var(--k,1));line-height:1.1;font-weight:800}
-.word.end{background:var(--pop)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-/* 290px занимают таймер, слово и отступы; остальное делят ряды кнопок */
-.two button{min-height:clamp(56px,calc((100dvh - 290px - var(--rows)*12px)/var(--rows)),120px);font-size:22px;font-weight:800;padding:6px 10px;overflow-wrap:anywhere;line-height:1.15}
-.solo .word{min-height:130px;padding-block:8px}
-.solo .word.end{min-height:80px}
-.solo .yes:nth-child(odd):nth-last-child(3){grid-column:1/-1}
-.more{background:var(--pop)}
-.yes[aria-pressed=false]{background:#ffe3d3;color:var(--ink)}
-.who{border-top:2px solid #ffe3d3;padding-top:10px;flex-wrap:wrap}
-.who legend{float:left;width:100%;font-size:19px}
-.who .seg{flex:0 1 auto;min-height:44px;padding:4px 14px;overflow-wrap:anywhere}
-.yes{background:var(--ink);color:#fff}
-.team{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-weight:500}
-.team b{font-size:22px;line-height:1.2}
+.seg:has(:checked){background:var(--ink);color:var(--bg)}
+.seg:has(:focus-visible){outline:var(--focus) solid var(--primary);outline-offset:var(--focus)}
+
+/* Строки списка */
+.check{display:flex;gap:var(--space-3);align-items:center;min-height:var(--space-7);cursor:pointer}
+.check input{width:var(--space-5);height:var(--space-5);margin:0;flex:none;accent-color:var(--ink)}
+h2~.check,.who{border-top:var(--divider) solid var(--line-on-panel)}
+h2~.check{padding-top:var(--space-3)}
+.who{padding-top:var(--space-4);flex-wrap:wrap}
+.who legend{float:left;width:100%;font-size:var(--text-lead);letter-spacing:var(--tracking-heading)}
+.who .seg{flex:0 1 auto;min-height:var(--control-min);padding:var(--space-1) var(--space-4);overflow-wrap:anywhere}
+
+/* Цвет участника одинаков в счёте и на кнопках; с пятого цвета повторяются */
+.team:nth-child(4n+1),[data-i="0"],[data-i="4"]{--fill:var(--mint)}
+.team:nth-child(4n+2),[data-i="1"],[data-i="5"]{--fill:var(--apricot)}
+.team:nth-child(4n+3),[data-i="2"],[data-i="6"]{--fill:var(--blue)}
+.team:nth-child(4n),[data-i="3"],[data-i="7"]{--fill:var(--rose)}
+.box:has(.team){padding:0;background:none;gap:var(--space-3)}
+.team{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--space-1) var(--space-3);padding:var(--space-3) var(--space-4);border:var(--border) solid transparent;border-radius:var(--radius-panel);background:var(--fill);font-weight:600}
+.team.now{border-color:var(--ink)}
 .team span{overflow-wrap:anywhere}
-.team .bar{grid-column:1/-1}
-.now{background:var(--pop);margin:-8px;padding:8px;border-radius:12px}
-.push{margin-top:auto;display:grid;gap:8px}
-summary{min-height:44px;cursor:pointer;font-weight:500}
-details p{margin-bottom:8px}
+.team>b{font-size:var(--text-h3);line-height:1.25;letter-spacing:var(--tracking-display)}
+.team .bar{grid-column:1/-1;background:var(--line-on-panel)}
+
+/* Ход */
+.top{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3)}
+.top>b{font-weight:600}
+.time{font-size:var(--text-score);line-height:1;letter-spacing:var(--tracking-display);color:var(--primary);font-variant-numeric:tabular-nums}
+.bar{flex:none;height:var(--space-4);border-radius:var(--space-2);background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;border-radius:inherit;background:var(--primary)}
+/* ряды кнопок сжимаются от --control-xl до --control, чтобы ход помещался без прокрутки */
+.two{flex:0 1 auto;min-height:calc(var(--rows)*(var(--control) + var(--space-3)) - var(--space-3));display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(var(--control),var(--control-xl));gap:var(--space-3)}
+.two button{min-height:0;padding:var(--space-1) var(--space-2);font-size:var(--text-lead);overflow-wrap:anywhere}
+.yes[data-i]{background:var(--fill);border-color:transparent}
+.yes[aria-pressed=false]{background:transparent;border-color:var(--line)}
+.yes[aria-pressed=true]{border-color:var(--ink)}
+.solo .yes:nth-child(odd):nth-last-child(3){grid-column:1/-1}
+main[data-scr=play]{height:100%;padding-block:var(--space-4);gap:var(--space-3)}
+.push{margin-top:auto;display:grid;gap:var(--space-2)}
+
+@media(min-width:900px){
+main{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:var(--space-5) var(--space-7);padding-block:var(--space-8)}
+main[data-scr=setup]{column-gap:var(--space-5)}
+[data-scr=setup]>.fan{grid-area:1/2}
+[data-scr=setup]>h1{grid-area:1/1;align-self:center}
+[data-scr=setup]>:is(.main,details){grid-column:1/-1}
+main:is([data-scr=ready],[data-scr=pause],[data-scr=review],[data-scr=win]){grid-template-rows:auto auto auto 1fr}
+main:not([data-scr=setup],[data-scr=play])>*{grid-column:1}
+main:not([data-scr=setup],[data-scr=play])>.box{grid-area:1/2/-1/3;align-self:start}
+.push{margin-top:0;align-self:start}
+main[data-scr=play]{grid-template-columns:2fr 3fr;grid-template-rows:auto auto 1fr auto;align-content:stretch;padding-block:var(--space-7);gap:var(--space-5) var(--space-7)}
+[data-scr=play]>*{grid-column:2}
+[data-scr=play]>.bar{grid-area:1/1/2/3}
+[data-scr=play]>.top{grid-area:2/1/-1/2;flex-direction:column;justify-content:center;align-items:flex-start;gap:var(--space-5)}
+[data-scr=play]>.word{grid-row:3}
+[data-scr=play]>.two{grid-row:4}
+.time{font-size:var(--text-timer);line-height:.9}
+}
 </style>
 </head>
 <body>
@@ -104,7 +250,7 @@ const hold=()=>lock=performance.now()+400; // столько мс кнопки �
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const solo=()=>S.mode==='solo';
 // длинное слово целиком влезает в карточку: шрифт уменьшается по самой длинной части
-const fit=w=>Math.min(1,24/w.length,11/Math.max(...w.split(' ').map(x=>x.length)));
+const fit=w=>Math.min(1,18/w.length,11/Math.max(...w.split(' ').map(x=>x.length)));
 const freeName=()=>(solo()?NICKS:NAMES).find(n=>!S.teams.some(t=>t.n===n));
 const team=()=>S.teams[S.turn%S.teams.length];
 const delta=(log,pen)=>log.reduce((a,x)=>a+(x.ok?1:pen?-1:0),0);
@@ -214,7 +360,7 @@ win:()=>`<div class="fan" aria-hidden="true"><i></i><i></i><i>${Math.max(...S.te
   <h1>Победа: ${esc([...S.teams].sort((a,b)=>b.s-a.s)[0].n)}</h1>${board()}
   <div class="push"><button class="main" data-do="new">Сыграть ещё</button><button class="plain" data-do="setup">Изменить участников и правила</button></div>`
 };
-function render(){save();app.classList.toggle('solo',solo());app.innerHTML=VIEW[S.scr]();app.querySelector('[data-focus]')?.focus({preventScroll:true})}
+function render(){save();app.classList.toggle('solo',solo());app.dataset.scr=S.scr;app.innerHTML=VIEW[S.scr]();app.querySelector('[data-focus]')?.focus({preventScroll:true})}
 const show=scr=>{S.scr=scr;render();scrollTo(0,0)};
 
 const DO={

@@ -1,0 +1,82 @@
+@font-face {
+  font-family: Geologica; font-weight: 700; font-display: swap;
+  src: url(fonts/geologica-cyrillic-700-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Geologica; font-weight: 700; font-display: swap;
+  src: url(fonts/geologica-latin-700-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: Onest; font-weight: 400; font-display: swap;
+  src: url(fonts/onest-cyrillic-400-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Onest; font-weight: 400; font-display: swap;
+  src: url(fonts/onest-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+@font-face {
+  font-family: Onest; font-weight: 600; font-display: swap;
+  src: url(fonts/onest-cyrillic-600-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Onest; font-weight: 600; font-display: swap;
+  src: url(fonts/onest-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212;
+}
+
+:root {
+  /* Цвет: основа */
+  --bg: #F6F8F3;
+  --surface: #FFFFFF;
+  --ink: #14302A;
+  --muted: #4B625B;
+  --line: #D3DCD5;
+  --primary: #0B6B50;
+  --primary-hover: #085540;
+  --on-primary: #FFFFFF;
+
+  /* Цвет: акцентные пары. base = заливка, deep = нижний слой карточки */
+  --mint: #CDEBDC;    --mint-deep: #9FD2BA;
+  --apricot: #FFDDB0; --apricot-deep: #F0BE7C;
+  --blue: #D5E3F7;    --blue-deep: #A9C4EA;
+  --rose: #F7D3D0;    --rose-deep: #E8AFA9;
+
+  /* Шрифты */
+  --font-display: Geologica, Verdana, sans-serif; /* всегда 700 */
+  --font-body: Onest, Arial, sans-serif;          /* 400 и 600 */
+
+  /* Кегль / интерлиньяж */
+  --text-hero: clamp(44px, 6vw, 72px);
+  --text-word: clamp(40px, 5vw, 60px);
+  --text-timer: clamp(180px, 23vw, 296px);
+  --text-score: 64px;
+  --text-h2: 40px;
+  --text-h3: 26px;
+  --text-lead: 20px;
+  --text-body: 18px;
+  --text-small: 16px; /* меньше не используем */
+  --tracking-display: -0.045em;
+  --tracking-heading: -0.035em;
+
+  /* Отступы */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 88px;
+  --container: 1120px;
+  --gutter: clamp(20px, 4vw, 40px);
+
+  /* Радиусы */
+  --radius-control: 12px;
+  --radius-panel: 20px;
+  --radius-card: 24px;
+
+  /* Высота контролов */
+  --control-min: 44px;
+  --control: 56px;
+  --control-lg: 68px;
+  --control-xl: 88px;
+}
